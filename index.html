@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الخطة الأسبوعية</title>
+<meta name="claude:search" content="نظام الخطة الأسبوعية للمدرسة: يختار المعلم اسمه فتظهر حصصه للأسبوع ويعبّي عنوان الدرس والأهداف والواجب، مع نسخ الحصة لفصول أخرى. تعرض الإدارة خطة كل فصل بشكل نموذج وزارة التعليم وتنزّلها للطباعة وتتابع من عبّأ ومن تأخر.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1b2a);--soft:light-dark(#f2f6f9,#14273b);--line:light-dark(#d5dee7,#26405a);--ink:light-dark(#13283d,#e8eef4);--mut:light-dark(#5b6e80,#9fb3c6);--navy:#1d3a5c;--green:light-dark(#1f7a4d,#3fbf7f);--gsoft:light-dark(#e3f3ea,#173826);--warn:light-dark(#b3541e,#ff9b5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--navy);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding-block:16px}
+header h1{margin:0;font-size:clamp(26px,5vw,38px);line-height:1.05;font-weight:800}
+header p{margin:4px 0 0;color:#c4d4e4;font-size:15px}
+.wk{display:flex;align-items:center;gap:6px;background:#ffffff14;border-radius:14px;padding:6px}
+.wk button{background:transparent;border:0;color:#fff;font-size:22px;width:44px;padding:0}
+.wk div{text-align:center;min-width:170px}
+.wk b{display:block;font-size:16px}.wk small{color:#c4d4e4;font-size:13px}
+nav{background:var(--green)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav button{background:transparent;border:0;color:#fff;border-radius:0;font-weight:700;padding:0 18px;border-bottom:4px solid transparent;flex:none}
+nav button[aria-selected=true]{border-bottom-color:#fff;background:#ffffff1c}
+#banner{background:light-dark(#fff4e6,#3a2611);color:var(--warn);padding:10px 16px;text-align:center;font-size:15px}
+</style>
+<header><div class="wrap">
+ <div><h1>الخطة الأسبوعية</h1><p>مدرسة الأمير مشعل بن سعود الثانوية</p></div>
+ <div class="wk" id="wk"><button id="wPrev" aria-label="الأسبوع السابق">›</button><div><b id="wName">…</b><small id="wDates"></small></div><button id="wNext" aria-label="الأسبوع التالي">‹</button></div>
+ <button id="out" class="hide" style="background:transparent;color:#fff;border-color:#ffffff55">خروج</button>
+</div></header>
+<nav id="nav" class="hide"><div class="wrap" role="tablist">
+ <button role="tab" data-t="teacher" aria-selected="true">تعبئة المعلم</button>
+ <button role="tab" data-t="plans" aria-selected="false">خطط الفصول</button>
+ <button role="tab" data-t="track" aria-selected="false">المتابعة</button>
+ <button role="tab" data-t="set" aria-selected="false">الإعدادات</button>
+</div></nav>
+<div id="banner" class="hide"></div>
+<style>
+#login{background:linear-gradient(var(--navy) 0 120px,var(--bg) 120px);padding:0 16px 60px}
+.lg{max-width:460px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 10px 30px #0d1b2a22}
+.lg h2{margin:0 0 4px;font-size:22px}.lg p{margin:0 0 14px;color:var(--mut);font-size:15px}
+.lg .f{gap:6px}
+.lg input{min-height:48px}
+.lg .pri{width:100%;margin-top:8px;background:var(--navy);color:#fff;border-color:var(--navy);font-weight:800;font-size:17px;min-height:50px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);margin:20px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.tbtn{width:100%;min-height:64px;background:var(--green);color:#fff;border-color:var(--green);font-size:20px;font-weight:800;border-radius:14px}
+.tbtn small{display:block;font-size:14px;font-weight:400;opacity:.9}
+#lErr{color:var(--warn);min-height:1.4em;margin:6px 0 0;font-size:15px}
+</style>
+<section id="login" class="hide">
+ <div class="lg">
+  <h2>دخول المسؤول</h2>
+  <p>للإدارة: متابعة الخطط وطباعتها والإعدادات.</p>
+  <form id="lForm" class="f" autocomplete="on">
+   <label for="lUser">اسم المستخدم</label><input type="text" id="lUser" autocomplete="username" autocapitalize="off" spellcheck="false">
+   <label for="lPass">كلمة المرور</label><input type="password" id="lPass" autocomplete="current-password" style="min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;width:100%">
+   <button class="pri" type="submit" id="lBtn">دخول</button>
+   <p id="lErr" role="alert"></p>
+  </form>
+  <div class="or">أو</div>
+  <button class="tbtn" id="goT">إدخال خطة معلم<small>للمعلمين: تعبئة حصص الأسبوع</small></button>
+ </div>
+</section>
+
+<style>
+main{padding-block:20px 60px}
+.who{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:16px}
+.who label{display:block;font-weight:700;margin-bottom:4px}
+select,input[type=text]{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;width:100%}
+.prog{flex:1 1 260px}
+.bar{height:12px;background:var(--soft);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+.prog span{font-size:15px;color:var(--mut)}
+.day{margin:22px 0 8px;font-size:22px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:10px}
+:root:not([data-theme=light]) .day{color:light-dark(var(--navy),#9cc3ea)}
+.day::after{content:"";flex:1;height:2px;background:var(--line)}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--bg)}
+.card.done{border-inline-start:6px solid var(--green)}
+.ch{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:10px}
+.ch .cl{background:var(--navy);color:#fff;border-radius:8px;padding:2px 10px;font-weight:800}
+.ch .sb{font-weight:700}.ch .pr{color:var(--mut);font-size:14px}
+.ch .st{margin-inline-start:auto;font-size:14px;color:var(--mut)}
+.ch .st.ok{color:var(--green)}
+.f{display:grid;gap:8px}
+.f label{font-size:14px;font-weight:700;color:var(--mut)}
+textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:10px;font-size:16px;resize:vertical;min-height:46px;line-height:1.5}
+textarea.obj{min-height:72px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:34px;font-size:14px;border-radius:20px;padding:0 12px;background:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acts button{font-weight:700}
+.acts .pri{background:var(--green);color:#fff;border-color:var(--green)}
+.pop{margin-top:10px;border:1px dashed var(--green);background:var(--gsoft);border-radius:12px;padding:12px}
+.pop h4{margin:0 0 8px;font-size:16px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:10px;cursor:pointer}
+.opt:hover{background:var(--bg)}
+.opt input{width:22px;height:22px;flex:none;margin-top:2px}
+.opt small{display:block;color:var(--mut)}
+.empty{color:var(--mut);text-align:center;padding:40px 10px}
+.me{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:12px 16px;align-items:center;background:var(--gsoft);border-radius:16px;padding:16px;margin-bottom:8px}
+.mt small{display:block;color:var(--mut)}.mt b{display:block;font-size:24px;line-height:1.2}.mt span{color:var(--mut);font-size:14px}
+.ring{position:relative;width:110px;height:110px}.ring svg{width:100%;height:100%}.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:800}
+.md{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.md div{background:var(--bg);border-radius:10px;padding:6px;text-align:center;font-size:13px}.md div b{display:block;font-size:17px}.md div.ok b{color:var(--green)}
+.mx{grid-column:1/-1;margin:0;color:var(--mut);font-size:15px}
+.sv{margin:26px 0 10px;text-align:center}.sv button{width:100%;max-width:460px;min-height:56px;font-size:19px;font-weight:800;background:var(--green);color:#fff;border-color:var(--green);border-radius:14px}.sv p{margin:10px 0 0;font-weight:700;min-height:1.5em}
+.lk{min-height:36px;font-size:14px;padding:0 10px}
+</style>
+<main class="wrap hide" id="main">
+<section id="t-teacher">
+ <div class="who" id="pick">
+  <div style="flex:1 1 280px"><label for="tSel" id="pickL">اختر اسمك</label><select id="tSel"><option value="">— اسم المعلم —</option></select></div>
+ </div>
+ <div class="pop hide" id="confirm"><h4 id="confQ"></h4><p style="margin:0 0 8px;color:var(--mut);font-size:15px">بعد التأكيد يثبت اسمك على هذا الجهاز ولا يظهر لك غيره.</p><div class="acts"><button class="pri" id="confY">نعم، هذا أنا</button><button id="confN">لا، رجوع</button></div></div>
+ <div class="me hide" id="me">
+  <div class="mt"><small>مرحباً أستاذ</small><b id="meN"></b><span id="meS"></span></div>
+  <div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--line)" stroke-width="3.5"/><circle id="meC" cx="18" cy="18" r="15.9" fill="none" stroke="var(--green)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><b id="meP">0%</b></div>
+  <div class="md" id="meD"></div>
+  <p id="tProgT" class="mx"></p>
+ </div>
+ <div id="tList"><p class="empty">اختر اسمك من القائمة لتظهر حصصك لهذا الأسبوع.</p></div>
+</section>
+
+<style>
+.cls{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.cls button{min-width:64px;font-weight:700}
+.cls button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.cls b{width:100%;font-size:14px;color:var(--mut);margin-top:6px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tools .pri{background:var(--green);color:#fff;border-color:var(--green);font-weight:700}
+.sheet{border:1px solid var(--line);border-radius:14px;overflow:hidden}.scroll{overflow-x:auto}
+.sh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:14px;background:var(--soft)}
+.sh h3{margin:0;font-size:22px}
+.sh span{color:var(--mut);font-size:15px}
+table.pl{width:100%;min-width:640px;border-collapse:collapse;font-size:15px}
+.pl th{background:var(--navy);color:#fff;padding:8px;text-align:start}
+.pl td{border-top:1px solid var(--line);padding:8px;vertical-align:top;white-space:pre-line}
+.pl td.dy{background:light-dark(#2c5a87,#1e4468);color:#fff;font-weight:800;text-align:center;vertical-align:middle;white-space:nowrap}
+.pl td.sj{font-weight:700;white-space:nowrap}
+.pl td.miss{color:var(--warn);font-size:14px}
+.pl small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+</style>
+<section id="t-plans" class="hide">
+ <div class="cls" id="clsBtns"></div>
+ <div class="tools">
+  <button class="pri" id="dlOne">تنزيل خطة الفصل للطباعة</button>
+  <button id="dlAll">تنزيل خطط كل الفصول (ملف واحد)</button>
+ </div>
+ <p id="dlMsg" class="hide" style="color:var(--mut);font-size:15px"></p>
+ <div id="sheet"></div>
+</section>
+
+<style>
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.sum div{background:var(--soft);border-radius:12px;padding:12px}
+.sum b{display:block;font-size:34px;line-height:1.1}
+.sum span{color:var(--mut);font-size:14px}
+.tr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 54px auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.tr .n{font-weight:700}.tr .n small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.tr .c{text-align:end;font-weight:800}
+.tr.zero .c{color:var(--warn)}
+</style>
+<section id="t-track" class="hide">
+ <div class="sum" id="sum"></div>
+ <p style="color:var(--mut);font-size:15px;margin:0 0 10px">زر «رابطه» ينسخ رابطاً خاصاً بكل معلم: يفتح على اسمه مباشرة ولا يظهر له غيره. أرسله له في الواتساب.</p>
+ <div class="tools"><button id="cpMiss">نسخ أسماء المتأخرين</button><button id="cpAll">نسخ روابط كل المعلمين</button><span id="cpMsg" style="color:var(--green);align-self:center"></span></div>
+ <div id="trk"></div>
+</section>
+
+<section id="t-set" class="hide">
+ <div class="f" style="max-width:640px">
+  <label for="sWeek">اسم الأسبوع المعروض (مثال: الأسبوع الثاني عشر)</label>
+  <input type="text" id="sWeek">
+  <label for="sTerm">سطر الفصل الدراسي</label>
+  <input type="text" id="sTerm">
+  <label for="sReg">الإدارة العامة للتعليم بمنطقة</label>
+  <input type="text" id="sReg">
+  <div class="acts"><button class="pri" id="sSave">حفظ</button><span id="sMsg" style="color:var(--green);align-self:center"></span></div>
+  <p style="color:var(--mut);font-size:14px">اسم الأسبوع يُحفظ لهذا الأسبوع فقط، وسطر الفصل والمنطقة يُحفظان لكل الأسابيع.</p>
+  <h3 style="margin:24px 0 0">تغيير بيانات دخول المسؤول</h3>
+  <label for="cUser">اسم المستخدم الجديد</label><input type="text" id="cUser" autocomplete="off" autocapitalize="off">
+  <label for="cPass">كلمة المرور الجديدة (8 أحرف على الأقل)</label><input type="text" id="cPass" autocomplete="new-password">
+  <div class="acts"><button class="pri" id="cSave">تغيير</button><span id="cMsg" style="align-self:center"></span></div>
+ </div>
+</section>
+</main>
+
+<script type="application/json" id="DATA">{"cls":{"101":[[["الانجليزية","سليمان بخيت"],["القرآن وتفسيره","سعيد حوفان"],["الكفايات اللغوية","اسامه عبدالله"],["التفكير الناقد","أحمد عبدالله"],["التقنية الرقمية","عبدالله سعد"],["الرياضيات","محمد يحي"]],[["الانجليزية","سليمان بخيت"],["الرياضيات","محمد يحي"],["الكفايات اللغوية","اسامه عبدالله"],["التقنية الرقمية","عبدالله سعد"],["الكيمياء","عادل صالح"],["الأحياء","مصلح حسن"]],[["الأحياء","مصلح حسن"],["التقنية الرقمية","عبدالله سعد"],["الرياضيات","محمد يحي"],["الكفايات اللغوية","اسامه عبدالله"],["الانجليزية","سليمان بخيت"],["الكيمياء","عادل صالح"]],[["البدنية","رشاد موسى"],["الأحياء","مصلح حسن"],["الانجليزية","سليمان بخيت"],["التفكير الناقد","أحمد عبدالله"],["الرياضيات","محمد يحي"],["الكفايات اللغوية","اسامه عبدالله"]],[["التفكير الناقد","أحمد عبدالله"],["الكيمياء","عادل صالح"],["القرآن وتفسيره","سعيد حوفان"],["البدنية","رشاد موسى"],["الانجليزية","سليمان بخيت"],null]],"102":[[["الرياضيات","محمد يحي"],["التقنية الرقمية","عبدالله سعد"],["الانجليزية","سليمان بخيت"],["الأحياء","مصلح حسن"],["البدنية","رشاد موسى"],["الكفايات اللغوية","اسامه عبدالله"]],[["التفكير الناقد","أحمد عبدالله"],["الكفايات اللغوية","اسامه عبدالله"],["الكيمياء","عادل صالح"],["القرآن وتفسيره","سعيد حوفان"],["التقنية الرقمية","عبدالله سعد"],["الانجليزية","سليمان بخيت"]],[["الكفايات اللغوية","اسامه عبدالله"],["التفكير الناقد","أحمد عبدالله"],["الانجليزية","سليمان بخيت"],["الكيمياء","عادل صالح"],["الرياضيات","محمد يحي"],["البدنية","رشاد موسى"]],[["القرآن وتفسيره","سعيد حوفان"],["الرياضيات","محمد يحي"],["الكيمياء","عادل صالح"],["الأحياء","مصلح حسن"],["الكفايات اللغوية","اسامه عبدالله"],["الانجليزية","سليمان بخيت"]],[["الانجليزية","سليمان بخيت"],["الأحياء","مصلح حسن"],["الرياضيات","محمد يحي"],["التفكير الناقد","أحمد عبدالله"],["التقنية الرقمية","عبدالله سعد"],null]],"103":[[["التفكير الناقد","أحمد عبدالله"],["الكيمياء","عادل صالح"],["الرياضيات","محمد يحي"],["الانجليزية","سليمان بخيت"],["القرآن وتفسيره","سعيد حوفان"],["البدنية","عبدالله علي"]],[["البدنية","عبدالله علي"],["الكيمياء","عادل صالح"],["الانجليزية","سليمان بخيت"],["التفكير الناقد","أحمد عبدالله"],["الكفايات اللغوية","اسامه عبدالله"],["الرياضيات","محمد يحي"]],[["الرياضيات","محمد يحي"],["الانجليزية","سليمان بخيت"],["الأحياء","مصلح حسن"],["التقنية الرقمية","عبدالله سعد"],["الكفايات اللغوية","اسامه عبدالله"],["التفكير الناقد","أحمد عبدالله"]],[["التقنية الرقمية","عبدالله سعد"],["القرآن وتفسيره","سعيد حوفان"],["الكفايات اللغوية","اسامه عبدالله"],["الرياضيات","محمد يحي"],["الانجليزية","سليمان بخيت"],["الأحياء","مصلح حسن"]],[["التقنية الرقمية","عبدالله سعد"],["الكفايات اللغوية","اسامه عبدالله"],["الانجليزية","سليمان بخيت"],["الأحياء","مصلح حسن"],["الكيمياء","عادل صالح"],null]],"104":[[["التقنية الرقمية","عبدالله سعد"],["الكفايات اللغوية","ريان علي"],["الأحياء","مصلح حسن"],["الرياضيات","محمد يحي"],["الانجليزية","سليمان بخيت"],["الكيمياء","عادل صالح"]],[["التقنية الرقمية","عبدالله سعد"],["الأحياء","مصلح حسن"],["التفكير الناقد","أحمد عبدالله"],["الانجليزية","سليمان بخيت"],["الرياضيات","محمد يحي"],["الكفايات اللغوية","ريان علي"]],[["الكفايات اللغوية","ريان علي"],["الكيمياء","عادل صالح"],["البدنية","عبدالله علي"],["القرآن وتفسيره","سعيد حوفان"],["التفكير الناقد","أحمد عبدالله"],["الانجليزية","سليمان بخيت"]],[["الرياضيات","محمد يحي"],["الانجليزية","سليمان بخيت"],["التقنية الرقمية","عبدالله سعد"],["البدنية","عبدالله علي"],["الكفايات اللغوية","ريان علي"],["الكيمياء","عادل صالح"]],[["القرآن وتفسيره","سعيد حوفان"],["الانجليزية","سليمان بخيت"],["الأحياء","مصلح حسن"],["الرياضيات","محمد يحي"],["التفكير الناقد","أحمد عبدالله"],null]],"105":[[["الأحياء","مصلح حسن"],["البدنية","زياد مفرح"],["الانجليزية","محمد هادي"],["التقنية الرقمية","عبدالله سعد"],["التفكير الناقد","أحمد عبدالله"],["الكفايات اللغوية","ريان علي"]],[["البدنية","زياد مفرح"],["التقنية الرقمية","عبدالله سعد"],["الرياضيات","محمد يحي"],["الأحياء","مصلح حسن"],["القرآن وتفسيره","سعيد حوفان"],["الانجليزية","محمد هادي"]],[["الانجليزية","محمد هادي"],["الرياضيات","محمد يحي"],["التفكير الناقد","أحمد عبدالله"],["الأحياء","مصلح حسن"],["الكفايات اللغوية","ريان علي"],["الكيمياء","محمد عبدالوهاب"]],[["الكفايات اللغوية","ريان علي"],["الكيمياء","محمد عبدالوهاب"],["التفكير الناقد","أحمد عبدالله"],["القرآن وتفسيره","سعيد حوفان"],["الانجليزية","محمد هادي"],["الرياضيات","محمد يحي"]],[["الرياضيات","محمد يحي"],["الكفايات اللغوية","ريان علي"],["الكيمياء","محمد عبدالوهاب"],["التقنية الرقمية","عبدالله سعد"],["الانجليزية","محمد هادي"],null]],"106":[[["الكيمياء","محمد عبدالوهاب"],["الأحياء","سعود يحي"],["الكفايات اللغوية","ريان علي"],["القرآن وتفسيره","سعيد حوفان"],["الانجليزية","محمد هادي"],["الرياضيات","مهدي حسين"]],[["الكيمياء","محمد عبدالوهاب"],["الرياضيات","مهدي حسين"],["الانجليزية","محمد هادي"],["الكفايات اللغوية","ريان علي"],["التقنية الرقمية","محمد المهري"],["التفكير الناقد","أحمد عبدالله"]],[["التفكير الناقد","أحمد عبدالله"],["الكفايات اللغوية","ريان علي"],["التقنية الرقمية","محمد المهري"],["الانجليزية","محمد هادي"],["البدنية","فارس عزيز"],["الأحياء","سعود يحي"]],[["التفكير الناقد","أحمد عبدالله"],["الانجليزية","محمد هادي"],["البدنية","فارس عزيز"],["الرياضيات","مهدي حسين"],["القرآن وتفسيره","سعيد حوفان"],["الكيمياء","محمد عبدالوهاب"]],[["الرياضيات","مهدي حسين"],["الأحياء","سعود يحي"],["الكفايات اللغوية","ريان علي"],["الانجليزية","محمد هادي"],["التقنية الرقمية","محمد المهري"],null]],"107":[[["البدنية","فارس عزيز"],["التفكير الناقد","أحمد عبدالله"],["الرياضيات","مهدي حسين"],["الكيمياء","محمد عبدالوهاب"],["الكفايات اللغوية","ريان علي"],["الانجليزية","محمد هادي"]],[["التقنية الرقمية","محمد المهري"],["الانجليزية","محمد هادي"],["الكفايات اللغوية","ريان علي"],["الأحياء","سعود يحي"],["الرياضيات","مهدي حسين"],["البدنية","فارس عزيز"]],[["القرآن وتفسيره","سعيد حوفان"],["الأحياء","سعود يحي"],["الانجليزية","محمد هادي"],["الكفايات اللغوية","ريان علي"],["الرياضيات","مهدي حسين"],["التقنية الرقمية","محمد المهري"]],[["الرياضيات","مهدي حسين"],["الكفايات اللغوية","ريان علي"],["الكيمياء","محمد عبدالوهاب"],["الانجليزية","محمد هادي"],["الأحياء","سعود يحي"],["التفكير الناقد","أحمد عبدالله"]],[["الانجليزية","محمد هادي"],["التفكير الناقد","أحمد عبدالله"],["التقنية الرقمية","محمد المهري"],["الكيمياء","محمد عبدالوهاب"],["القرآن وتفسيره","سعيد حوفان"],null]],"108":[[["الكفايات اللغوية","ريان علي"],["الانجليزية","محمد هادي"],["الأحياء","سعود يحي"],["التقنية الرقمية","محمد المهري"],["الرياضيات","مهدي حسين"],["التفكير الناقد","عبدالرحمن علي"]],[["الكفايات اللغوية","ريان علي"],["القرآن وتفسيره","سعيد حوفان"],["الرياضيات","مهدي حسين"],["الكيمياء","محمد عبدالوهاب"],["الانجليزية","محمد هادي"],["التفكير الناقد","عبدالرحمن علي"]],[["الرياضيات","مهدي حسين"],["التقنية الرقمية","محمد المهري"],["القرآن وتفسيره","سعيد حوفان"],["البدنية","زياد مفرح"],["التفكير الناقد","عبدالرحمن علي"],["الانجليزية","محمد هادي"]],[["الانجليزية","محمد هادي"],["الأحياء","سعود يحي"],["التقنية الرقمية","محمد المهري"],["الكفايات اللغوية","ريان علي"],["الكيمياء","محمد عبدالوهاب"],["البدنية","زياد مفرح"]],[["الأحياء","سعود يحي"],["الكيمياء","محمد عبدالوهاب"],["الانجليزية","محمد هادي"],["الرياضيات","مهدي حسين"],["الكفايات اللغوية","ريان علي"],null]],"201":[[["الكيمياء 2","حسن علي"],["الإنجليزية","يحي حسن"],["الأحياء","ابراهيم ملفي"],["الرياضيات","انس عايض"],["الفيزياء","محمد صلاح"],["الكفايات اللغوية","عبدالله مفرح"]],[["الكفايات اللغوية","عبدالله مفرح"],["الرياضيات","انس عايض"],["الإنجليزية","يحي حسن"],["الأحياء","ابراهيم ملفي"],["الفيزياء","محمد صلاح"],["الكيمياء 2","حسن علي"]],[["الكيمياء 2","حسن علي"],["الأحياء","ابراهيم ملفي"],["الإنجليزية","يحي حسن"],["الفيزياء","محمد صلاح"],["التاريخ","عبدالله سعد"],["الكفايات اللغوية","عبدالله مفرح"]],[["الإنجليزية","يحي حسن"],["الرياضيات","انس عايض"],["الكفايات اللغوية","عبدالله مفرح"],["التاريخ","عبدالله سعد"],["الكيمياء 2","حسن علي"],["الفيزياء","محمد صلاح"]],[["الكيمياء 2","حسن علي"],["التاريخ","عبدالله سعد"],["الأحياء","ابراهيم ملفي"],["الرياضيات","انس عايض"],["الإنجليزية","يحي حسن"],null]],"202":[[["الإنجليزية","يحي حسن"],["الأحياء","ابراهيم ملفي"],["الكفايات اللغوية","عبدالله مفرح"],["الكيمياء 2","حسن علي"],["التاريخ","عبدالرحمن علي"],["الرياضيات","انس عايض"]],[["الفيزياء","محمد صلاح"],["الكيمياء 2","حسن علي"],["الأحياء","ابراهيم ملفي"],["الكفايات اللغوية","عبدالله مفرح"],["التاريخ","عبدالرحمن علي"],["الإنجليزية","يحي حسن"]],[["الكفايات اللغوية","عبدالله مفرح"],["الرياضيات","انس عايض"],["الكيمياء 2","حسن علي"],["الإنجليزية","يحي حسن"],["الأحياء","ابراهيم ملفي"],["الفيزياء","محمد صلاح"]],[["الكيمياء 2","حسن علي"],["الإنجليزية","يحي حسن"],["الفيزياء","محمد صلاح"],["الرياضيات","انس عايض"],["الأحياء","ابراهيم ملفي"],["التاريخ","عبدالرحمن علي"]],[["الرياضيات","انس عايض"],["الإنجليزية","يحي حسن"],["الفيزياء","محمد صلاح"],["الكيمياء 2","حسن علي"],["الكفايات اللغوية","عبدالله مفرح"],null]],"203":[[["الرياضيات","انس عايض"],["التاريخ","عصام جابر"],["الكيمياء 2","حسن علي"],["الإنجليزية","يحي حسن"],["الأحياء","ابراهيم ملفي"],["الفيزياء","محمد صلاح"]],[["الأحياء","ابراهيم ملفي"],["الكفايات اللغوية","عبدالله مفرح"],["الكيمياء 2","حسن علي"],["الرياضيات","انس عايض"],["الإنجليزية","يحي حسن"],["الفيزياء","محمد صلاح"]],[["الإنجليزية","يحي حسن"],["الفيزياء","محمد صلاح"],["التاريخ","عصام جابر"],["الكفايات اللغوية","عبدالله مفرح"],["الرياضيات","انس عايض"],["الكيمياء 2","حسن علي"]],[["الفيزياء","محمد صلاح"],["الأحياء","ابراهيم ملفي"],["التاريخ","عصام جابر"],["الكيمياء 2","حسن علي"],["الإنجليزية","يحي حسن"],["الكفايات اللغوية","عبدالله مفرح"]],[["الإنجليزية","يحي حسن"],["الرياضيات","انس عايض"],["الكفايات اللغوية","عبدالله مفرح"],["الأحياء","ابراهيم ملفي"],["الكيمياء 2","حسن علي"],null]],"204":[[["الكفايات اللغوية","عبدالله مفرح"],["التاريخ","محمد عبدالوهاب"],["الرياضيات","انس عايض"],["الفيزياء","محمد صلاح"],["الإنجليزية","يحي حسن"],["الكيمياء 2","حسن علي"]],[["الكيمياء 2","حسن علي"],["الإنجليزية","يحي حسن"],["التاريخ","محمد عبدالوهاب"],["الفيزياء","محمد صلاح"],["الرياضيات","انس عايض"],["الأحياء","ابراهيم ملفي"]],[["الرياضيات","انس عايض"],["التاريخ","محمد عبدالوهاب"],["الأحياء","ابراهيم ملفي"],["الكيمياء 2","حسن علي"],["الكفايات اللغوية","عبدالله مفرح"],["الإنجليزية","يحي حسن"]],[["الأحياء","ابراهيم ملفي"],["الفيزياء","محمد صلاح"],["الكيمياء 2","حسن علي"],["الإنجليزية","يحي حسن"],["الكفايات اللغوية","عبدالله مفرح"],["الرياضيات","انس عايض"]],[["الفيزياء","محمد صلاح"],["الكفايات اللغوية","عبدالله مفرح"],["الكيمياء 2","حسن علي"],["الإنجليزية","يحي حسن"],["الأحياء","ابراهيم ملفي"],null]],"205":[[["الفيزياء","محمد صلاح"],["الكيمياء 2","فارس عزيز"],["الإنجليزية","عبدالله علي"],["الكفايات اللغوية","عبدالله مفرح"],["التاريخ","محمد عبدالوهاب"],["الأحياء","ابراهيم ملفي"]],[["الرياضيات","انس عايض"],["الفيزياء","محمد صلاح"],["الكيمياء 2","فارس عزيز"],["الإنجليزية","عبدالله علي"],["الكفايات اللغوية","عبدالله مفرح"],["التاريخ","محمد عبدالوهاب"]],[["الكيمياء 2","فارس عزيز"],["الكفايات اللغوية","عبدالله مفرح"],["التاريخ","محمد عبدالوهاب"],["الرياضيات","انس عايض"],["الإنجليزية","عبدالله علي"],["الأحياء","ابراهيم ملفي"]],[["الإنجليزية","عبدالله علي"],["الكفايات اللغوية","عبدالله مفرح"],["الأحياء","ابراهيم ملفي"],["الفيزياء","محمد صلاح"],["الرياضيات","انس عايض"],["الكيمياء 2","فارس عزيز"]],[["الأحياء","ابراهيم ملفي"],["الإنجليزية","عبدالله علي"],["الكيمياء 2","فارس عزيز"],["الفيزياء","محمد صلاح"],["الرياضيات","انس عايض"],null]],"206":[[["الكفايات اللغوية","محمد عبدالله"],["الرياضيات","مهدي حسين"],["الفيزياء","خالد لاحق"],["الإنجليزية","عبدالله علي"],["الكيمياء 2","فارس عزيز"],["الأحياء","سعود يحي"]],[["الأحياء","سعود يحي"],["الفيزياء","خالد لاحق"],["الإنجليزية","عبدالله علي"],["الكفايات اللغوية","محمد عبدالله"],["الكيمياء 2","فارس عزيز"],["الرياضيات","مهدي حسين"]],[["الإنجليزية","عبدالله علي"],["الرياضيات","مهدي حسين"],["الأحياء","سعود يحي"],["الكيمياء 2","فارس عزيز"],["التاريخ","عادل صالح"],["الكفايات اللغوية","محمد عبدالله"]],[["الكفايات اللغوية","محمد عبدالله"],["الكيمياء 2","فارس عزيز"],["الإنجليزية","عبدالله علي"],["الفيزياء","خالد لاحق"],["التاريخ","عادل صالح"],["الرياضيات","مهدي حسين"]],[["الكيمياء 2","فارس عزيز"],["الفيزياء","خالد لاحق"],["الإنجليزية","عبدالله علي"],["التاريخ","عادل صالح"],["الأحياء","سعود يحي"],null]],"207":[[["الإنجليزية","عبدالله علي"],["الفيزياء","خالد لاحق"],["التاريخ","عادل صالح"],["الكيمياء 2","فارس عزيز"],["الأحياء","سعود يحي"],["الكفايات اللغوية","محمد عبدالله"]],[["الرياضيات","مهدي حسين"],["الكيمياء 2","فارس عزيز"],["الأحياء","سعود يحي"],["الفيزياء","خالد لاحق"],["الكفايات اللغوية","محمد عبدالله"],["الإنجليزية","عبدالله علي"]],[["الكفايات اللغوية","محمد عبدالله"],["الكيمياء 2","فارس عزيز"],["الفيزياء","خالد لاحق"],["الرياضيات","مهدي حسين"],["الأحياء","سعود يحي"],["الإنجليزية","عبدالله علي"]],[["التاريخ","عادل صالح"],["الفيزياء","خالد لاحق"],["الرياضيات","مهدي حسين"],["الأحياء","سعود يحي"],["الكيمياء 2","فارس عزيز"],["الإنجليزية","عبدالله علي"]],[["التاريخ","عادل صالح"],["الرياضيات","مهدي حسين"],["الكفايات اللغوية","محمد عبدالله"],["الإنجليزية","عبدالله علي"],["الكيمياء 2","فارس عزيز"],null]],"301":[[["الصحية","اسامه عبدالله"],["البحث ومصادر المعلومات","محمد عبدالله"],["نشاط","متعب مبارك"],["فيزياء","زياد مفرح"],["كيمياء","عصام جابر"],["مجال اختياري","محمد احمد"]],[["كيمياء","عصام جابر"],["رياضيات","عبدالعزيز سعيد"],["فيزياء","زياد مفرح"],["الأرض والفضاء","رشاد موسى"],["مجال اختياري","محمد احمد"],["انجليزي","ناصر صالح"]],[["مجال اختياري","محمد احمد"],["فيزياء","زياد مفرح"],["انجليزي","ناصر صالح"],["الأرض والفضاء","رشاد موسى"],["رياضيات","عبدالعزيز سعيد"],["كيمياء","عصام جابر"]],[["رياضيات","عبدالعزيز سعيد"],["فيزياء","زياد مفرح"],["مجال اختياري","محمد احمد"],["انجليزي","ناصر صالح"],["التقنية الرقمية","محمد المهري"],["البحث ومصادر المعلومات","محمد عبدالله"]],[["انجليزي","ناصر صالح"],["التقنية الرقمية","محمد المهري"],["رياضيات","عبدالعزيز سعيد"],["فيزياء","زياد مفرح"],["الأرض والفضاء","رشاد موسى"],null]],"302":[[["انجليزي","ناصر صالح"],["رياضيات","عبدالعزيز سعيد"],["التقنية الرقمية","محمد المهري"],["البحث ومصادر المعلومات","محمد عبدالله"],["مجال اختياري","محمد احمد"],["فيزياء","زياد مفرح"]],[["الأرض والفضاء","رشاد موسى"],["انجليزي","ناصر صالح"],["مجال اختياري","محمد احمد"],["التقنية الرقمية","محمد المهري"],["رياضيات","عبدالعزيز سعيد"],["فيزياء","زياد مفرح"]],[["فيزياء","زياد مفرح"],["الأرض والفضاء","رشاد موسى"],["رياضيات","عبدالعزيز سعيد"],["انجليزي","ناصر صالح"],["كيمياء","عصام جابر"],["نشاط","متعب مبارك"]],[["كيمياء","عصام جابر"],["الصحية","اسامه عبدالله"],["الأرض والفضاء","رشاد موسى"],["رياضيات","عبدالعزيز سعيد"],["فيزياء","زياد مفرح"],["مجال اختياري","محمد احمد"]],[["البحث ومصادر المعلومات","محمد عبدالله"],["فيزياء","زياد مفرح"],["مجال اختياري","محمد احمد"],["كيمياء","عصام جابر"],["انجليزي","ناصر صالح"],null]],"303":[[["فيزياء","زياد مفرح"],["الأرض والفضاء","رشاد موسى"],["رياضيات","عبدالعزيز سعيد"],["مجال اختياري","محمد احمد"],["انجليزي","ناصر صالح"],["كيمياء","عصام جابر"]],[["مجال اختياري","محمد احمد"],["البحث ومصادر المعلومات","محمد عبدالله"],["التقنية الرقمية","محمد المهري"],["فيزياء","زياد مفرح"],["الأرض والفضاء","رشاد موسى"],["الصحية","اسامه عبدالله"]],[["انجليزي","ناصر صالح"],["البحث ومصادر المعلومات","محمد عبدالله"],["نشاط","متعب مبارك"],["مجال اختياري","محمد احمد"],["فيزياء","زياد مفرح"],["رياضيات","عبدالعزيز سعيد"]],[["مجال اختياري","محمد احمد"],["التقنية الرقمية","محمد المهري"],["فيزياء","زياد مفرح"],["كيمياء","عصام جابر"],["انجليزي","ناصر صالح"],["رياضيات","عبدالعزيز سعيد"]],[["الأرض والفضاء","رشاد موسى"],["كيمياء","عصام جابر"],["فيزياء","زياد مفرح"],["انجليزي","ناصر صالح"],["رياضيات","عبدالعزيز سعيد"],null]],"304":[[["مجال اختياري","محمد احمد"],["انجليزي","ناصر صالح"],["الأرض والفضاء","رشاد موسى"],["الصحية","اسامه عبدالله"],["فيزياء","خالد لاحق"],["التقنية الرقمية","محمد المهري"]],[["فيزياء","خالد لاحق"],["مجال اختياري","محمد احمد"],["كيمياء","عصام جابر"],["رياضيات","عبدالعزيز سعيد"],["انجليزي","ناصر صالح"],["نشاط","متعب مبارك"]],[["رياضيات","عبدالعزيز سعيد"],["كيمياء","عصام جابر"],["الأرض والفضاء","رشاد موسى"],["البحث ومصادر المعلومات","محمد عبدالله"],["مجال اختياري","محمد احمد"],["فيزياء","خالد لاحق"]],[["انجليزي","ناصر صالح"],["البحث ومصادر المعلومات","محمد عبدالله"],["رياضيات","عبدالعزيز سعيد"],["الأرض والفضاء","رشاد موسى"],["فيزياء","خالد لاحق"],["التقنية الرقمية","محمد المهري"]],[["مجال اختياري","محمد احمد"],["انجليزي","ناصر صالح"],["فيزياء","خالد لاحق"],["رياضيات","عبدالعزيز سعيد"],["كيمياء","عصام جابر"],null]],"305":[[["التقنية الرقمية","محمد المهري"],["مجال اختياري","محمد احمد"],["كيمياء","عصام جابر"],["انجليزي","ناصر صالح"],["رياضيات","عبدالعزيز سعيد"],["فيزياء","خالد لاحق"]],[["البحث ومصادر المعلومات","محمد عبدالله"],["الأرض والفضاء","رشاد موسى"],["انجليزي","ناصر صالح"],["كيمياء","عصام جابر"],["فيزياء","خالد لاحق"],["رياضيات","عبدالعزيز سعيد"]],[["كيمياء","عصام جابر"],["رياضيات","عبدالعزيز سعيد"],["مجال اختياري","محمد احمد"],["فيزياء","خالد لاحق"],["التقنية الرقمية","محمد المهري"],["انجليزي","ناصر صالح"]],[["فيزياء","خالد لاحق"],["انجليزي","ناصر صالح"],["نشاط","متعب مبارك"],["مجال اختياري","محمد احمد"],["البحث ومصادر المعلومات","محمد عبدالله"],["الأرض والفضاء","رشاد موسى"]],[["رياضيات","عبدالعزيز سعيد"],["الأرض والفضاء","رشاد موسى"],["الصحية","اسامه عبدالله"],["مجال اختياري","محمد احمد"],["فيزياء","خالد لاحق"],null]]},"full":{"ابراهيم ملفي":"ابراهيم ملفي موسى عسيري","رشاد موسى":"رشاد موسى محمد الفيفي","سعود يحي":"سعود يحي موسى غزواني","مصلح حسن":"مصلح حسن احمد الراشدي","أحمد عبدالله":"أحمد عبدالله حسن الرشيدي","محمد احمد":"محمد احمد علي الهمامي","سليمان بخيت":"سليمان بخيت سالم الصيعري","محمد هادي":"محمد هادي احمد عسيري","ناصر صالح":"ناصر صالح بن محمد الغامدي","عبدالله علي":"عبدالله علي محمد مباركي","عبدالرحمن علي":"عبدالرحمن علي محمد مباركي","محمد المهري":"محمد احمد بن حمود المهري","سعيد حوفان":"سعيد بن حوفان بن احمد العرياني","انس عايض":"انس عايض ناصر القرني","محمد يحي":"محمد يحي محمد هزازي","مهدي حسين":"مهدي حسين بن محمد ال الحارث","عبدالعزيز سعيد":"عبدالعزيز سعيد عطيه الزهراني","اسامه عبدالله":"اسامه عبدالله سليمان الحجيلان","عبدالله مفرح":"عبدالله مفرح معدي عسيري","متعب مبارك":"متعب مبارك علي بالعبيد","خالد لاحق":"خالد لاحق محمد عسيري","زياد مفرح":"زياد مفرح قريد الغامدي","محمد صلاح":"محمد صلاح محمد المخيم","حسن علي":"حسن علي بن عايش صنيهر","عصام جابر":"عصام جابر سلمان المالكي","فارس عزيز":"فارس عزيز بن عاسف العتيبي","محمد عبدالوهاب":"محمد عبدالوهاب جبره دخيل الله","عادل صالح":"عادل صالح عوض الحربي","يحي حسن":"يحي حسن يحيى الريثي","عبدالله سعد":"عبدالله سعد علي الهلالي","ريان علي":"ريان علي بن مده الجدعاني","محمد عبدالله":"محمد عبدالله المطرفي"},"code":{"ابراهيم ملفي":"nen8nw","رشاد موسى":"p8w8tw","سعود يحي":"dpmvjj","مصلح حسن":"nfbacc","أحمد عبدالله":"rppryq","محمد احمد":"gwbpsq","سليمان بخيت":"rhc86e","محمد هادي":"bfaghz","ناصر صالح":"npn8gm","عبدالله علي":"fupup8","عبدالرحمن علي":"gtx83z","محمد المهري":"2f9qfp","سعيد حوفان":"kv8b5f","انس عايض":"apgg4j","محمد يحي":"q3vpwq","مهدي حسين":"e7genc","عبدالعزيز سعيد":"9e6a8d","اسامه عبدالله":"aq9z33","عبدالله مفرح":"g6bxtr","متعب مبارك":"2p93e9","خالد لاحق":"ryj8se","زياد مفرح":"j6fh8d","محمد صلاح":"7ttzts","حسن علي":"qjkjey","عصام جابر":"n329yq","فارس عزيز":"ny4q5n","محمد عبدالوهاب":"yzxh7b","عادل صالح":"p6sz5h","يحي حسن":"9brtvt","عبدالله سعد":"mwqpym","ريان علي":"wray6m","محمد عبدالله":"dwhq4n"}}</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('DATA').textContent);
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس'];
+const HW=['حل الواجب في منصة مدرستي والكتاب المدرسي','حل الواجب في منصة مدرستي','حل الواجب في الكتاب المدرسي','لا يوجد واجب'];
+const ORD=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون'];
+const GR={1:'الأول',2:'الثاني',3:'الثالث'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const CLS=Object.keys(D.cls).sort();
+// slots per teacher
+const SLOTS={};
+for(const c of CLS)D.cls[c].forEach((row,d)=>row.forEach((x,p)=>{if(!x)return;(SLOTS[x[1]]??=[]).push({c,d,p,s:x[0],t:x[1],k:c+'_'+d+'_'+p})}));
+const TEACH=Object.keys(SLOTS).sort((a,b)=>D.full[a].localeCompare(D.full[b],'ar'));
+const fullN=t=>D.full[t]||t;
+
+// ---- weeks ----
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+function curSunday(){const t=new Date();t.setHours(0,0,0,0);const w=t.getDay();t.setDate(t.getDate()-w+(w>=5?7:0));return t}
+let week=ymd(curSunday());
+const hij=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'2-digit',month:'2-digit',year:'numeric'});
+const hijS=d=>{const p=hij.formatToParts(d);const g=t=>p.find(x=>x.type===t)?.value;return g('year')+'/'+g('month')+'/'+g('day')+'هـ'};
+const wkRange=w=>{const a=parse(w),b=parse(w);b.setDate(b.getDate()+4);return[hijS(a),hijS(b)]};
+const shift=(w,n)=>{const d=parse(w);d.setDate(d.getDate()+7*n);return ymd(d)};
+
+// ---- storage (Netlify API) ----
+let mode='api';
+const E={},P={};
+let WMETA={},SET={term:'الفصل الدراسي الأول — للعام الدراسي 1448 – 1449هـ',region:''};
+const banner=m=>{const b=$('banner');b.textContent=m;b.classList.toggle('hide',!m)};
+let readyRes;const ready=new Promise(r=>readyRes=r);
+let token=null;try{token=localStorage.getItem('wp_tok')}catch(e){}
+async function api(path,body){
+  const o={headers:{'content-type':'application/json'}};
+  if(token)o.headers.authorization='Bearer '+token;
+  if(body!==undefined){o.method='POST';o.body=JSON.stringify(body)}
+  const r=await fetch('/api/'+path,o);let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok){const er=new Error(j.error||('HTTP '+r.status));er.status=r.status;throw er}
+  return j;
+}
+let loadSeq=0;
+async function load(full){
+  const w=week,seq=++loadSeq;
+  if(full){for(const k in E)delete E[k];for(const k in P)delete P[k];WMETA={};renderAll()}
+  try{
+    const j=await api('week?w='+w);if(w!==week||seq!==loadSeq)return;
+    for(const k in E)if(!(busy[k]||q[k]))delete E[k];
+    for(const[k,v]of Object.entries(j.e||{}))if(!(busy[k]||q[k]))E[k]=v;
+    for(const k in P)delete P[k];Object.assign(P,j.p||{});
+    WMETA=j.meta||{};if(j.settings)SET={...SET,...j.settings};
+    banner('');
+    if(full)renderAll();else{head();refreshFromData();fillSet()}
+  }catch(e){banner('تعذّر الاتصال بالخادم — تأكد من الإنترنت. ('+e.message+')')}
+  readyRes();
+}
+function subscribe(){load(true)}
+function connect(){subscribe();setInterval(()=>{if(document.visibilityState==='visible'&&!Object.keys(q).length&&!Object.values(busy).some(Boolean))load(false)},30000)}
+const q={},busy={},fail={};
+function save(k,data){q[k]={w:week,data};E[k]=data;pump(k)}
+async function pump(k){
+  if(busy[k]||!q[k])return;const{w,data}=q[k];delete q[k];busy[k]=1;setSt(k,'جارٍ الحفظ…');
+  try{await api('save',{w,k,title:data.title,obj:data.obj,hw:data.hw});delete fail[k];setSt(k,'✓ محفوظ',1)}
+  catch(e){fail[k]=1;setSt(k,'لم يُحفظ — اضغط حفظ التغييرات')}
+  busy[k]=0;if(q[k])pump(k);
+}
+function setSt(k,t,ok){const el=document.querySelector('[data-st="'+k+'"]');if(el){el.textContent=t;el.classList.toggle('ok',!!ok)}}
+const filled=e=>e&&(e.title||'').trim();
+
+// ---- header ----
+function head(){
+  const n=parse(week);const nm=WMETA.name||'';
+  $('wName').textContent=nm||('أسبوع '+n.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long'}));
+  const[a,b]=wkRange(week);$('wDates').textContent='من '+a+' إلى '+b;
+}
+$('wPrev').onclick=()=>{week=shift(week,-1);head();subscribe()};
+$('wNext').onclick=()=>{week=shift(week,1);head();subscribe()};
+
+// ---- tabs ----
+let tab='teacher';
+document.querySelectorAll('nav [data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('nav [data-t]').forEach(x=>x.setAttribute('aria-selected',x===b));['teacher','plans','track','set'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==tab));renderAll()});
+
+// ---- teacher view ----
+const sel=$('tSel');
+const BASE=location.origin+location.pathname;
+const BYCODE=Object.fromEntries(Object.entries(D.code).map(([t,c])=>[c,t]));
+const linkOf=t=>BASE+'#t-'+D.code[t];
+let admin=false,locked=null,view='login';
+function sSet(v){token=v||null;try{v?localStorage.setItem('wp_tok',v):localStorage.removeItem('wp_tok')}catch(e){}}
+function show(v){view=v;
+  $('login').classList.toggle('hide',v!=='login');$('main').classList.toggle('hide',v==='login');
+  $('wk').classList.toggle('hide',v==='login');$('out').classList.toggle('hide',v==='login');
+  admin=v==='admin';if(admin&&tab==='teacher'){}decide();renderAll()}
+$('lForm').addEventListener('submit',async e=>{e.preventDefault();
+  const u=$('lUser').value,p=$('lPass').value;if(!u.trim()||!p){$('lErr').textContent='اكتب اسم المستخدم وكلمة المرور.';return}
+  $('lBtn').disabled=true;$('lErr').textContent='جارٍ التحقق…';
+  try{const j=await api('login',{u:u.trim(),p});sSet(j.token);$('lErr').textContent='';$('lPass').value='';show('admin')}
+  catch(er){$('lErr').textContent=er.status===401?'اسم المستخدم أو كلمة المرور غير صحيحة.':er.status===429?'محاولات كثيرة — انتظر دقيقة وحاول.':'تعذّر الاتصال بالخادم.'}
+  $('lBtn').disabled=false});
+$('goT').onclick=()=>show('teacher');
+$('out').onclick=()=>{if(admin){sSet(null)}if(location.hash)history.replaceState(null,'',location.pathname+location.search);show('login')};
+$('cSave').onclick=async()=>{const u=$('cUser').value.trim(),p=$('cPass').value;const m=$('cMsg');
+  if(!u||p.length<8){m.style.color='var(--warn)';m.textContent='اسم المستخدم مطلوب وكلمة المرور 8 أحرف على الأقل.';return}
+  try{const j=await api('admin/password',{u,p});sSet(j.token);m.style.color='var(--green)';m.textContent='✓ تم التغيير. استخدم البيانات الجديدة في الدخول القادم.';$('cPass').value=''}
+  catch(e){m.style.color='var(--warn)';m.textContent=e.status===401?'انتهت الجلسة — اخرج وادخل من جديد.':'لم يتم التغيير.'}};
+function hashT(){const m=/^#t-([a-z0-9]+)$/.exec(location.hash||'');return m&&BYCODE[m[1]]||null}
+function lsGet(){try{return localStorage.getItem('wp_me')}catch(e){return null}}
+function lsSet(v){try{v?localStorage.setItem('wp_me',v):localStorage.removeItem('wp_me')}catch(e){}}
+function decide(){
+  const h=hashT();
+  if(h&&view==='login'&&!admin){view='teacher';$('login').classList.add('hide');$('main').classList.remove('hide');$('wk').classList.remove('hide');$('out').classList.remove('hide')}
+  if(h&&!admin){locked=h;lsSet(h)}else if(!admin){const v=lsGet();locked=v&&SLOTS[v]?v:null}else locked=null;
+  $('nav').classList.toggle('hide',!admin);
+  if(!admin&&tab!=='teacher'){tab='teacher';['teacher','plans','track','set'].forEach(t=>$('t-'+t).classList.toggle('hide',t!=='teacher'))}
+  $('pick').classList.toggle('hide',!!locked);
+  $('pickL').textContent=admin?'اختر المعلم (أنت المسؤول)':'اختر اسمك';
+  if(locked)sel.value=locked;
+  renderTeacher();
+}
+window.addEventListener('hashchange',decide);
+sel.insertAdjacentHTML('beforeend',TEACH.map(t=>'<option value="'+esc(t)+'">'+esc(fullN(t))+'</option>').join(''));
+sel.onchange=()=>{openPop=null;
+  if(admin||!sel.value){$('confirm').classList.add('hide');renderTeacher();return}
+  $('confQ').textContent='أنت '+fullN(sel.value)+'؟';$('confirm').classList.remove('hide');$('tList').innerHTML='';$('me').classList.add('hide')};
+$('confY').onclick=()=>{lsSet(sel.value);$('confirm').classList.add('hide');decide()};
+$('confN').onclick=()=>{sel.value='';$('confirm').classList.add('hide');renderTeacher()};
+let openPop=null; // {k,kind}
+function cardHTML(x){
+  const e=E[x.k]||{};
+  return '<div class="card'+(filled(e)?' done':'')+'" data-k="'+x.k+'">'+
+   '<div class="ch"><span class="cl">'+x.c+'</span><span class="sb">'+esc(x.s)+'</span><span class="pr">الحصة '+(x.p+1)+'</span><span class="st'+(filled(e)?' ok':'')+'" data-st="'+x.k+'">'+(filled(e)?'✓ معبأة':'')+'</span></div>'+
+   '<div class="f">'+
+   '<label for="ti_'+x.k+'">عنوان الدرس</label><textarea rows="1" id="ti_'+x.k+'" data-f="title">'+esc(e.title)+'</textarea>'+
+   '<label for="ob_'+x.k+'">الأهداف التعليمية</label><textarea class="obj" id="ob_'+x.k+'" data-f="obj" placeholder="كل هدف في سطر">'+esc(e.obj)+'</textarea>'+
+   '<label for="hw_'+x.k+'">الواجبات والمهام</label><textarea rows="1" id="hw_'+x.k+'" data-f="hw">'+esc(e.hw)+'</textarea>'+
+   '<div class="chips">'+HW.map((h,i)=>'<button type="button" data-hw="'+i+'">'+esc(h)+'</button>').join('')+'</div>'+
+   '</div><div class="acts"><button class="pri" data-a="apply">طبّق على فصول ثانية</button><button data-a="copy">انسخ من حصة سابقة</button></div><div class="popw"></div></div>';
+}
+function mySlots(){return SLOTS[sel.value]||[]}
+function renderTeacher(){
+  const t=sel.value,L=$('tList');
+  if(!t||(!admin&&!locked)){L.innerHTML='<p class="empty">اختر اسمك من القائمة لتظهر حصصك لهذا الأسبوع.</p>';$('me').classList.add('hide');return}
+  $('meN').textContent=fullN(t);$('meS').textContent=[...new Set(mySlots().map(x=>x.s))].join('، ')+' · فصول '+[...new Set(mySlots().map(x=>x.c))].sort().join('، ');
+  const s=mySlots().slice().sort((a,b)=>a.d-b.d||a.p-b.p);
+  let h='',cd=-1;
+  for(const x of s){if(x.d!==cd){cd=x.d;h+='<div class="day">'+DAYS[x.d]+'</div>'}h+=cardHTML(x)}
+  L.innerHTML=h+'<div class="sv"><button class="pri" id="saveAll">حفظ التغييرات</button><p id="saveMsg" role="status"></p></div>';openPop=null;prog();
+}
+function prog(){
+  const s=mySlots();if(!s.length)return;const n=s.filter(x=>filled(E[x.k])).length;const pc=Math.round(100*n/s.length);
+  $('me').classList.remove('hide');$('meP').textContent=pc+'%';$('meC').setAttribute('stroke-dasharray',pc+' 100');
+  $('tProgT').textContent=n===s.length?'أنجزت كل حصصك لهذا الأسبوع، شكراً لك.':'عبأت '+n+' من '+s.length+' حصة — باقي '+(s.length-n);
+  $('meD').innerHTML=DAYS.map((dn,d)=>{const S=s.filter(x=>x.d===d);if(!S.length)return '<div>'+dn+'<b>—</b></div>';const f=S.filter(x=>filled(E[x.k])).length;return '<div class="'+(f===S.length?'ok':'')+'">'+dn+'<b>'+f+'/'+S.length+'</b></div>'}).join('');
+}
+function cardData(k){const c=document.querySelector('.card[data-k="'+k+'"]');const o={};c.querySelectorAll('textarea').forEach(t=>o[t.dataset.f]=t.value);return o}
+function slotOf(k){return mySlots().find(x=>x.k===k)}
+function persist(k){const x=slotOf(k);if(!x)return;const d=cardData(k);save(k,{title:d.title,obj:d.obj,hw:d.hw,t:x.t,s:x.s,c:x.c,d:x.d,p:x.p,at:Date.now()});const c=document.querySelector('.card[data-k="'+k+'"]');c.classList.toggle('done',!!d.title.trim());prog()}
+const tmr={};
+$('tList').addEventListener('input',ev=>{const c=ev.target.closest('.card');if(!c)return;const k=c.dataset.k;setSt(k,'…');clearTimeout(tmr[k]);tmr[k]=setTimeout(()=>persist(k),700)});
+async function saveAll(){
+  const b=$('saveAll'),m=$('saveMsg');b.disabled=true;m.style.color='var(--mut)';m.textContent='جارٍ الحفظ…';
+  let n=0;
+  for(const x of mySlots()){const c=document.querySelector('.card[data-k="'+x.k+'"]');if(!c)continue;
+    const d=cardData(x.k),e=E[x.k]||{};clearTimeout(tmr[x.k]);
+    if(fail[x.k]||d.title!==(e.title||'')||d.obj!==(e.obj||'')||d.hw!==(e.hw||'')){persist(x.k);n++}}
+  const t0=Date.now();
+  while(Date.now()-t0<15000&&(Object.keys(busy).some(k=>busy[k])||Object.keys(q).length))await new Promise(r=>setTimeout(r,200));
+  b.disabled=false;
+  const bad=Object.keys(fail).length;
+  if(bad){m.style.color='var(--warn)';m.textContent='تعذّر حفظ '+bad+' حصة — تأكد من الاتصال واضغط مرة ثانية.'}
+  else{m.style.color='var(--green)';m.textContent='✓ تم حفظ كل التغييرات'+(n?' ('+n+' حصة)':'')}
+}
+$('tList').addEventListener('click',ev=>{
+  if(ev.target.closest('#saveAll')){saveAll();return}
+  const b=ev.target.closest('button');if(!b)return;const c=b.closest('.card');if(!c)return;const k=c.dataset.k;
+  if(b.dataset.hw!=null){c.querySelector('[data-f=hw]').value=HW[b.dataset.hw];clearTimeout(tmr[k]);persist(k);return}
+  if(b.dataset.a){openPop=(openPop&&openPop.k===k&&openPop.kind===b.dataset.a)?null:{k,kind:b.dataset.a};drawPop();return}
+  if(b.dataset.go==='apply'){
+    const src=cardData(k);if(!src.title.trim()){popMsg('اكتب عنوان الدرس أولاً ثم طبّقه.');return}
+    const ks=[...c.querySelectorAll('.pop input:checked')].map(i=>i.value);if(!ks.length){popMsg('اختر فصلاً واحداً على الأقل.');return}
+    for(const t of ks){const tc=document.querySelector('.card[data-k="'+t+'"]');tc.querySelector('[data-f=title]').value=src.title;tc.querySelector('[data-f=obj]').value=src.obj;tc.querySelector('[data-f=hw]').value=src.hw;persist(t)}
+    openPop=null;drawPop();setSt(k,'✓ نُسخت إلى '+ks.length+' حصة',1);return}
+  if(b.dataset.from){const[w,sk]=b.dataset.from.split('|');const e=(w==='p'?P:E)[sk];if(!e)return;
+    c.querySelector('[data-f=title]').value=e.title||'';c.querySelector('[data-f=obj]').value=e.obj||'';c.querySelector('[data-f=hw]').value=e.hw||'';persist(k);openPop=null;drawPop();return}
+  if(b.dataset.all){c.querySelectorAll('.pop input').forEach(i=>i.checked=b.dataset.all==='1')}
+});
+function popMsg(m){const p=document.querySelector('.pop .msg');if(p)p.textContent=m}
+function drawPop(){
+  document.querySelectorAll('.popw').forEach(p=>p.innerHTML='');
+  if(!openPop)return;const{k,kind}=openPop;const x=slotOf(k);const w=document.querySelector('.card[data-k="'+k+'"] .popw');if(!x||!w)return;
+  const lbl=y=>DAYS[y.d]+' · الحصة '+(y.p+1)+' · فصل '+y.c;
+  if(kind==='apply'){
+    const o=mySlots().filter(y=>y.k!==k&&y.s===x.s).sort((a,b)=>a.d-b.d||a.p-b.p);
+    w.innerHTML='<div class="pop"><h4>انسخ هذه الحصة إلى:</h4>'+(o.length?o.map(y=>'<label class="opt"><input type="checkbox" value="'+y.k+'"'+(filled(E[y.k])?'':' checked')+'><span>'+lbl(y)+'<small>'+(filled(E[y.k])?'معبأة: '+esc(E[y.k].title):'فارغة')+'</small></span></label>').join('')+
+     '<div class="acts"><button class="pri" data-go="apply">نسخ للمحدد</button><button data-all="1">تحديد الكل</button><button data-all="0">إلغاء التحديد</button></div>':'<p>لا توجد حصص أخرى لنفس المادة هذا الأسبوع.</p>')+'<p class="msg" style="color:var(--warn);margin:6px 0 0"></p></div>';
+  }else{
+    const cur=mySlots().filter(y=>y.k!==k&&filled(E[y.k])).map(y=>({w:'c',y,e:E[y.k]}));
+    const prev=mySlots().filter(y=>filled(P[y.k])).map(y=>({w:'p',y,e:P[y.k]}));
+    const all=[...cur,...prev].filter(o=>o.y.s===x.s).concat([...cur,...prev].filter(o=>o.y.s!==x.s));
+    // dedupe by title+obj
+    const seen=new Set(),L=[];for(const o of all){const id=(o.e.title||'')+'|'+(o.e.obj||'');if(seen.has(id))continue;seen.add(id);L.push(o)}
+    w.innerHTML='<div class="pop"><h4>اختر حصة عبّأتها لتنسخها هنا:</h4>'+(L.length?L.map(o=>'<button style="display:block;width:100%;text-align:start;margin-bottom:6px;padding:8px 12px;height:auto" data-from="'+o.w+'|'+o.y.k+'"><b>'+esc(o.e.title)+'</b><small style="display:block;color:var(--mut)">'+(o.w==='p'?'الأسبوع الماضي · ':'هذا الأسبوع · ')+lbl(o.y)+'</small></button>').join(''):'<p>ما عبّأت أي حصة بعد. عبّئ حصة وحدة وبعدها تقدر تنسخ منها.</p>')+'</div>';
+  }
+}
+function renderPopAgain(){if(tab==='teacher')drawPop()}
+// when data arrives, update non-focused fields in place
+function refreshFromData(){
+  if(tab==='teacher'&&sel.value){
+    for(const x of mySlots()){const c=document.querySelector('.card[data-k="'+x.k+'"]');if(!c)continue;const e=E[x.k]||{};
+      if(busy[x.k]||q[x.k]||tmr[x.k]&&c.contains(document.activeElement))continue;
+      c.querySelectorAll('textarea').forEach(t=>{if(t!==document.activeElement&&t.value!==(e[t.dataset.f]||''))t.value=e[t.dataset.f]||''});
+      c.classList.toggle('done',!!filled(e))}
+    prog();if(openPop)drawPop();
+  }
+  if(tab==='plans')renderPlans();if(tab==='track')renderTrack();
+}
+
+// ---- plans view ----
+let curC=CLS[0];
+function clsBtns(){
+  let h='',g='';
+  for(const c of CLS){if(c[0]!==g){g=c[0];h+='<b>الصف '+GR[g]+' الثانوي</b>'}h+='<button aria-pressed="'+(c===curC)+'" data-c="'+c+'">'+c+'</button>'}
+  $('clsBtns').innerHTML=h;
+}
+$('clsBtns').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;curC=b.dataset.c;clsBtns();renderPlans()};
+const wkName=()=>WMETA.name||'';
+function rowsFor(c){
+  const r=[];D.cls[c].forEach((row,d)=>row.forEach((x,p)=>{if(x)r.push({d,p,s:x[0],t:x[1],e:E[c+'_'+d+'_'+p]})}));return r;
+}
+function renderPlans(){
+  if(tab!=='plans')return;clsBtns();
+  const r=rowsFor(curC);const[a,b]=wkRange(week);const n=r.filter(x=>filled(x.e)).length;
+  let h='<div class="sheet"><div class="sh"><h3>فصل '+curC+' — الصف '+GR[curC[0]]+' الثانوي</h3><span>'+esc(wkName()||'')+' من '+a+' إلى '+b+' · معبأ '+n+' من '+r.length+'</span></div><div class="scroll"><table class="pl"><thead><tr><th>اليوم</th><th>المادة</th><th>عنوان الدرس</th><th>الأهداف التعليمية</th><th>الواجبات والمهام</th></tr></thead><tbody>';
+  for(let d=0;d<5;d++){const R=r.filter(x=>x.d===d);R.forEach((x,i)=>{
+    h+='<tr>'+(i===0?'<td class="dy" rowspan="'+R.length+'">'+DAYS[d]+'</td>':'')+'<td class="sj">'+esc(x.s)+'<small>'+esc(fullN(x.t))+'</small></td>'+
+     (filled(x.e)?'<td>'+esc(x.e.title)+'</td><td>'+esc(x.e.obj)+'</td><td>'+esc(x.e.hw)+'</td>':'<td class="miss" colspan="3">لم تُعبأ بعد</td>')+'</tr>'})}
+  $('sheet').innerHTML=h+'</tbody></table></div></div>';
+}
+function printDoc(cs){
+  const[a,b]=wkRange(week);
+  const css='@page{size:A4;margin:10mm}body{font-family:Tajawal,Tahoma,Arial,sans-serif;color:#13283d;margin:0}.pg{page-break-after:always;padding:4mm}.pg:last-child{page-break-after:auto}.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1f7a4d;padding-bottom:8px}.top h1{margin:0;font-size:28px;color:#1d3a5c}.top p{margin:4px 0;font-size:14px}.tag{display:inline-block;background:#1f7a4d;color:#fff;border-radius:20px;padding:3px 16px;font-weight:700}.moe{color:#1f7a4d;font-weight:800;font-size:18px;text-align:center}.moe small{display:block;color:#888;font-size:10px;font-weight:400}.info{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid #ccd;margin:10px 0;font-size:13px}.info div{padding:6px 10px;border:1px solid #ccd}table{width:100%;border-collapse:collapse;font-size:12px}th{background:#1d3a5c;color:#fff;padding:6px;border:1px solid #1d3a5c}th:first-child{background:#1f7a4d}td{border:1px solid #ccd;padding:5px 7px;vertical-align:top;white-space:pre-line}td.dy{background:#2c5a87;color:#fff;font-weight:800;text-align:center;vertical-align:middle;width:60px}td.sj{font-weight:700;width:90px}tr{page-break-inside:avoid}.bar{text-align:center;margin:10px 0}.bar button{font:inherit;font-size:16px;padding:10px 24px;background:#1f7a4d;color:#fff;border:0;border-radius:10px;cursor:pointer}@media print{.bar{display:none}}';
+  const pages=cs.map(c=>{
+    const r=rowsFor(c);let t='';
+    for(let d=0;d<5;d++){const R=r.filter(x=>x.d===d);R.forEach((x,i)=>{t+='<tr>'+(i===0?'<td class="dy" rowspan="'+R.length+'">'+DAYS[d]+'</td>':'')+'<td class="sj">'+esc(x.s)+'</td><td>'+esc(x.e?.title)+'</td><td>'+esc(x.e?.obj)+'</td><td>'+esc(x.e?.hw)+'</td></tr>'})}
+    return '<div class="pg"><div class="top"><div><h1>الخطة الأسبوعية</h1><p>'+esc(SET.term)+'</p><span class="tag">الصف '+GR[c[0]]+' الثانوي — فصل '+c+'</span></div><div class="moe">وزارة التعليم</div></div>'+
+     '<div class="info"><div><b>الإدارة العامة للتعليم بمنطقة:</b> '+esc(SET.region)+'</div><div></div><div><b>المدرسة:</b> مدرسة الأمير مشعل بن سعود الثانوية</div><div><b>الصف/الفصل:</b> '+c+'</div><div><b>الأسبوع:</b> '+esc(wkName())+'</div><div><b>من:</b> '+a+' &nbsp; <b>إلى:</b> '+b+'</div></div>'+
+     '<table><thead><tr><th>اليوم</th><th>اسم المادة</th><th>عناوين الدروس</th><th>الأهداف التعليمية</th><th>الواجبات والمهام</th></tr></thead><tbody>'+t+'</tbody></table></div>'}).join('');
+  return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>الخطة الأسبوعية '+(cs.length===1?cs[0]:'')+'</title><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet"><style>'+css+'</style></head><body><div class="bar"><button onclick="print()">طباعة / حفظ PDF</button></div>'+pages+'</body></html>';
+}
+function dl(cs,name){
+  const m=$('dlMsg');m.classList.remove('hide');
+  const url=URL.createObjectURL(new Blob([printDoc(cs)],{type:'text/html;charset=utf-8'}));
+  const w=window.open(url,'_blank');
+  if(!w){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();m.textContent='تم تنزيل الملف — افتحه واضغط «طباعة / حفظ PDF».'}
+  else m.textContent='انفتحت الخطة في صفحة جديدة — اضغط «طباعة / حفظ PDF».';
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+$('dlOne').onclick=()=>dl([curC],'خطة-'+curC+'-'+week+'.html');
+$('dlAll').onclick=()=>dl(CLS,'خطط-كل-الفصول-'+week+'.html');
+
+// ---- tracking ----
+function renderTrack(){
+  if(tab!=='track')return;
+  const st=TEACH.map(t=>{const s=SLOTS[t];const n=s.filter(x=>filled(E[x.k])).length;return{t,n,tot:s.length}}).sort((a,b)=>a.n/a.tot-b.n/b.tot);
+  const all=st.reduce((a,x)=>a+x.tot,0),done=st.reduce((a,x)=>a+x.n,0);
+  $('sum').innerHTML='<div><b>'+Math.round(100*done/all)+'%</b><span>نسبة التعبئة</span></div><div><b>'+st.filter(x=>x.n===x.tot).length+'</b><span>معلم أكمل</span></div><div><b>'+st.filter(x=>x.n===0).length+'</b><span>معلم ما بدأ</span></div><div><b>'+CLS.filter(c=>rowsFor(c).every(x=>filled(x.e))).length+' / '+CLS.length+'</b><span>فصول خطتها مكتملة</span></div>';
+  $('trk').innerHTML=st.map(x=>'<div class="tr'+(x.n===0?' zero':'')+'"><div class="n">'+esc(fullN(x.t))+'<small>'+esc([...new Set(SLOTS[x.t].map(y=>y.s))].join('، '))+'</small></div><div class="bar"><i style="width:'+(100*x.n/x.tot)+'%"></i></div><div class="c">'+x.n+'/'+x.tot+'</div><button class="lk" data-lk="'+esc(x.t)+'">رابطه</button></div>').join('');
+}
+$('trk').addEventListener('click',async e=>{const b=e.target.closest('[data-lk]');if(!b)return;
+  try{await navigator.clipboard.writeText(linkOf(b.dataset.lk));b.textContent='✓ نُسخ'}catch(er){b.textContent='تعذّر'}setTimeout(()=>b.textContent='رابطه',2000)});
+$('cpAll').onclick=async()=>{const txt=TEACH.map(t=>fullN(t)+'\n'+linkOf(t)).join('\n\n');
+  try{await navigator.clipboard.writeText(txt);$('cpMsg').textContent='تم نسخ '+TEACH.length+' رابط'}catch(e){$('cpMsg').textContent='تعذّر النسخ'}};
+$('cpMiss').onclick=async()=>{
+  const L=TEACH.filter(t=>SLOTS[t].some(x=>!filled(E[x.k]))).map(t=>'- '+fullN(t)+' ('+SLOTS[t].filter(x=>filled(E[x.k])).length+'/'+SLOTS[t].length+')\n  '+linkOf(t));
+  const txt='تذكير بتعبئة الخطة الأسبوعية '+(wkName()||'')+':\n'+L.join('\n');
+  try{await navigator.clipboard.writeText(txt);$('cpMsg').textContent='تم النسخ ('+L.length+' معلم)'}catch(e){$('cpMsg').textContent='تعذّر النسخ'}
+};
+
+// ---- settings ----
+function fillSet(){if(document.activeElement?.closest?.('#t-set'))return;$('sWeek').value=WMETA.name||'';$('sTerm').value=SET.term||'';$('sReg').value=SET.region||''}
+$('sSave').onclick=async()=>{
+  const nm=$('sWeek').value.trim(),term=$('sTerm').value.trim(),region=$('sReg').value.trim();
+  WMETA={...WMETA,name:nm};SET={...SET,term,region};head();
+  try{await api('admin/meta',{w:week,name:nm});await api('admin/settings',{term,region});$('sMsg').textContent='✓ تم الحفظ'}catch(e){$('sMsg').textContent=e.status===401?'انتهت الجلسة — اخرج وادخل من جديد.':'لم يُحفظ'}
+};
+
+function renderAll(){head();if(tab==='teacher')renderTeacher();renderPlans();renderTrack();fillSet()}
+head();connect();
+show(hashT()?'teacher':'login');
+(async()=>{if(!token||hashT())return;try{await api('admin/check');show('admin')}catch(e){if(e.status===401)sSet(null)}})();
+}
+</script>
+</body>
+</html>
